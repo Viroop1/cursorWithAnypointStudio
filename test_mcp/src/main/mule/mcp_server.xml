@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:tls="http://www.mulesoft.org/schema/mule/tls" xmlns:email="http://www.mulesoft.org/schema/mule/email"
+	xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:mcp="http://www.mulesoft.org/schema/mule/mcp" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/mcp http://www.mulesoft.org/schema/mule/mcp/current/mule-mcp.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/email http://www.mulesoft.org/schema/mule/email/current/mule-email.xsd
+http://www.mulesoft.org/schema/mule/tls http://www.mulesoft.org/schema/mule/tls/current/mule-tls.xsd">
+	<flow name="mcp_serverFlow" doc:id="21b4b951-1a83-4263-9f30-39c10d946770" >
+		<mcp:tool-listener doc:name="MCP Server - fetch case details" doc:id="2bf1369d-5bb4-47d1-93cf-85163f6069f4" name="fetch case details" config-ref="MCP_Server1">
+			<mcp:description ><![CDATA[This gives you the details of all the employees present in the DB.]]></mcp:description>
+			<mcp:parameters-schema ><![CDATA[{
+  "type": "object",
+  "properties": {
+    "query": {
+      "type": "string",
+      "description": "SQL query to execute against the employees table (e.g., select * from employees or select * from employees where empid = 1)"
+    }
+  },
+  "required": ["query"]
+}
+]]></mcp:parameters-schema>
+			<mcp:responses >
+				<mcp:text-tool-response-content text='#[write(payload,"application/json")]' />
+			</mcp:responses>
+		</mcp:tool-listener>
+		<logger level="INFO" doc:name="Fetching flow started" doc:id="0f76f8c9-85f7-43a0-ad2c-0079af1f2c0c" message="Fetching flow ended"/>
+		<ee:transform doc:name="payload in json" doc:id="bb9bb65f-61c1-42e8-8393-b6e2ee6dcb9d" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<db:select doc:name="Select all employees" doc:id="42447dc8-8d85-4f1e-9ea8-34c5efead58b" config-ref="Database_Config_neon">
+			<db:sql><![CDATA[#[payload.query]]]></db:sql>
+		</db:select>
+		<ee:transform doc:name="output" doc:id="7e42332a-100b-410b-946f-b5a6a61ce173">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="Fetching flow ended" doc:id="11bbc215-cfb2-4124-a96d-bb2d126e9492" message="data fetched -#[payload]"/>
+	</flow>
+	<flow name="mcp_serverFlow1" doc:id="644e088e-e845-43d8-a966-5743298a9f05" >
+		<mcp:tool-listener doc:name="MCP Server - inserting into database" doc:id="c05246f6-3a9c-493b-b598-6271caae753f" name="inserting into database" config-ref="MCP_Server1">
+			<mcp:description ><![CDATA[This is for inserting into database]]></mcp:description>
+			<mcp:parameters-schema ><![CDATA[{
+  "type": "object",
+  "properties": {
+    "query": {
+      "type": "string",
+      "description": "SQL query to execute against the table (e.g., INSERT INTO Employees (empid, empName, contactNO, address, company) VALUES (4, 'Gopi', '8673909895', 'Hyderabad', 'Prowess');)"
+    },
+    "empid": {
+      "type": "integer",
+      "description": "Employee ID"
+    },
+    "empName": {
+      "type": "string"
+    },
+    "contactNO": {
+      "type": "string"
+    },
+    "address": {
+      "type": "string"
+    },
+    "company": {
+      "type": "string"
+    }
+  },
+  "required": ["query", "empid", "empName", "contactNO", "company"]
+}
+]]></mcp:parameters-schema>
+			<mcp:responses >
+				<mcp:text-tool-response-content text='#[write(payload,"application/json")]' />
+			</mcp:responses>
+		</mcp:tool-listener>
+		<logger level="INFO" doc:name="Insert flow started" doc:id="265bb805-3f26-4fa0-9087-015728c3c23c" message="Insert flow started"/>
+		<ee:transform doc:name="payload in json" doc:id="ade13cc1-f60d-4e07-8a4d-a50589eeb75c" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<db:insert doc:name="Insert" doc:id="c64c0bc3-902e-4bba-9419-d28ea602da40" config-ref="Database_Config_neon">
+			<db:sql ><![CDATA[#[payload.query]]]></db:sql>
+		</db:insert>
+		<ee:transform doc:name="Payload" doc:id="06247866-122d-4a60-8048-4fa4f7dcce36" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="End of inser flow" doc:id="9284c781-0acf-48c4-a543-919a2640a3d4" message="End of insert flow"/>
+	</flow>
+	<flow name="mcp_serverFlow2" doc:id="f5987355-90d5-4d53-89dc-4fe9fa3d6a9c" >
+		<mcp:tool-listener doc:name="MCP Server - updating fields" doc:id="073b39a0-ed1b-417b-8489-438fe073ca7b" name="updating fields" config-ref="MCP_Server1">
+			<mcp:description ><![CDATA[You can update fields in this endpoint]]></mcp:description>
+			<mcp:parameters-schema ><![CDATA[{
+  "type": "object",
+  "properties": {
+  	"query": 
+	{
+		"type": "string",
+		"description": "SQL query to execute against the table (e.g., UPDATE Employees SET empName='New Name', contactNO='9998887777', address='New Address', company='New Company' WHERE empid=1;)"
+	},
+  	"empid": {
+      "type": "integer",
+      "description": "id"
+    },
+    "contactNO": {
+      "type": "string"
+    },
+    "address": {
+      "type":"string"
+    },
+    "company": {
+      "type":"string"
+    }
+  },
+  "required":[
+    "query"
+  ]
+}
+]]></mcp:parameters-schema>
+			<mcp:responses >
+				<mcp:text-tool-response-content text='#[write(payload,"application/json")]' />
+			</mcp:responses>
+		</mcp:tool-listener>
+		<logger level="INFO" doc:name="start of update flow" doc:id="517ecf1d-28ac-4cbf-be1b-22197355ed4f" message="start of update flow"/>
+		<ee:transform doc:name="payload in json" doc:id="ff846d36-ede2-4123-aa7b-33c34cd5f601" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<db:update doc:name="Update" doc:id="a173af00-b18c-4049-81a2-7e0c85d61ae1" config-ref="Database_Config_neon">
+			<db:sql ><![CDATA[#[payload.query]
+]]></db:sql>
+		</db:update>
+		<logger level="INFO" doc:name="end of update flow" doc:id="3aaef7a5-f0a2-4ded-8b4e-3bd8c79585fb" message="end of update flow"/>
+		<ee:transform doc:name="Transform Message" doc:id="1c51a266-4747-4088-a474-33db1d7c4734" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+	<flow name="mcp_serverFlow3" doc:id="c7c9ac62-eea0-4037-9956-f9595018f484" >
+		<mcp:tool-listener doc:name="MCP Server -deleting the fields" doc:id="dbba0ab2-1e60-4171-b8b9-d80426451166" name="deleting the fields" config-ref="MCP_Server1">
+			<mcp:description ><![CDATA[This is used for deleting data in database]]></mcp:description>
+			<mcp:parameters-schema ><![CDATA[{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "query": {
+      "type": "string",
+      "description": "SQL query to execute against the table (e.g., DELETE FROM Employees WHERE empid = 1;)"
+      
+    },
+    "empid": {
+      "type": "integer",
+      "description": "id"
+    },
+    "contactNO": {
+      "type": "string"
+    },
+    "address": {
+      "type": "string"
+    },
+    "company": {
+      "type": "string"
+    }
+  },
+  "required": ["query", "empid", "contactNO", "address", "company"]
+}
+]]></mcp:parameters-schema>
+			<mcp:responses >
+				<mcp:text-tool-response-content text='#[write(payload, "application/json")]' />
+			</mcp:responses>
+		</mcp:tool-listener>
+		<logger level="INFO" doc:name="Delete flow started" doc:id="c4c592db-8219-4e6b-9dcd-49921a7a20cd" message="Delete flow started"/>
+		<db:delete doc:name="Delete" doc:id="420619b3-3bbf-4c66-8954-a883d8f05577" config-ref="Database_Config_neon">
+			<db:sql ><![CDATA[DELETE FROM Employees
+WHERE empid = :empid
+]]></db:sql>
+			<db:input-parameters ><![CDATA[#[{
+	"empid": payload.empid
+}]]]></db:input-parameters>
+		</db:delete>
+		<ee:transform doc:name="payload in json" doc:id="16e2295a-52a5-4523-aa07-9471ecf3ca83" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="Delete flow ended" doc:id="acd7cbe3-5ef8-4ec5-b191-842e33da7460" message="Delete flow ended"/>
+	</flow>
+	<flow name="mcp_serverFlow4" doc:id="63781104-0bc1-4daa-b23b-bd3bddf874e0">
+		<mcp:tool-listener doc:name="MCP Server - Sending email " doc:id="1677f6e5-5d8e-4130-99b5-0b0ff2f57425" name="Sending email " config-ref="MCP_Server1">
+			<mcp:description><![CDATA[This is for sending email of students]]></mcp:description>
+			<mcp:parameters-schema><![CDATA[{
+  "type": "object",
+  "properties": {
+    "stuid": {
+      "type": "integer"
+    },
+    "stuname": {
+      "type": "string"
+    },
+    "stuemail": {
+      "type": "string"
+    },
+    "present": {
+      "type": "string"
+    },
+    "parentemail": {
+      "type": "string"
+    }
+  },
+  "required": ["stuid", "stuname", "stuemail","present"]
+}
+]]></mcp:parameters-schema>
+			<mcp:responses>
+				<mcp:text-tool-response-content text='#[write(payload, "application/json")]' />
+			</mcp:responses>
+		</mcp:tool-listener>
+		<ee:transform doc:name="payload to json" doc:id="91c07f86-f7e9-4034-907d-b1051dc8e0c1">
+			<ee:message>
+			</ee:message>
+			<ee:variables>
+				<ee:set-variable variableName="body"><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<ee:transform doc:name="mapping fields" doc:id="b15373c4-a501-4495-b7e9-7057b6125caf">
+			<ee:message>
+			</ee:message>
+			<ee:variables>
+				<ee:set-variable variableName="body"><![CDATA[%dw 2.0
+output application/json
+---
+{
+    stuid: payload.stuid,
+    stuname: payload.stuname,
+    stuemail: payload.stuemail,
+    present: if (lower(payload.present) == "yes") "Present" else "Absent",
+    parentemail: payload.parentemail
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<parse-template doc:name="Parse Template" doc:id="ab12081e-af1d-4a2e-985c-f47c1a18ca21" target="body" location="html\abc.html">
+		</parse-template>
+		<email:send doc:name="Sending email" doc:id="b6055818-1524-4dba-8105-b1d961b34be8" fromAddress="${email.user}" subject="Attendance email" config-ref="Email_SMTP1">
+			<email:to-addresses>
+				<email:to-address value="#[payload.parentemail]" />
+			</email:to-addresses>
+			<email:body contentType="text/html" encoding="UTF-8">
+				<email:content><![CDATA[#[vars.body]]]></email:content>
+			</email:body>
+		</email:send>
+	</flow>
+</mule>

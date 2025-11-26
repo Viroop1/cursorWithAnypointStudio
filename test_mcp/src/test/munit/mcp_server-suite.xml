@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:munit="http://www.mulesoft.org/schema/mule/munit" xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xsi:schemaLocation="
+		http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+		http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+		http://www.mulesoft.org/schema/mule/munit-tools  http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd">
+	<munit:config name="mcp_server-suite.xml" />
+	<munit:test name="mcp_serverFlow-test" doc:id="e279e6e7-9c6f-4d64-97f0-a93f3797145e" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock Select all employees" doc:id="1e2e5917-d8a5-4589-9c44-aea5781ed681" processor="db:select">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="42447dc8-8d85-4f1e-9ea8-34c5efead58b" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[output application/java --- readUrl('classpath://mcpserverFlowtest\mock_payload.dwl')]" mediaType="application/java" encoding="UTF-8" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+			<munit:set-event doc:name="Set Input" doc:id="040a1370-5e8e-4c19-8cae-33ccfeb98f98" >
+				<munit:payload value="#[output application/java --- readUrl('classpath://mcpserverFlowtest\set-event_payload.dwl')]" encoding="UTF-8" mediaType="application/java" />
+				<munit:attributes value="#[readUrl('classpath://mcpserverFlowtest\set-event_attributes.dwl')]" />
+			</munit:set-event>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to mcp_serverFlow" doc:id="606f25f6-d885-4d83-927c-e8bc6563832b" name="mcp_serverFlow"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="mcp_serverFlow1-test" doc:id="ca8dcf13-7503-4239-95ef-862aacdb26e4" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock Insert" doc:id="687606b2-0bbf-4c4d-b651-df9954e8f76e" processor="db:insert">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="c64c0bc3-902e-4bba-9419-d28ea602da40" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value="#[output application/java --- readUrl('classpath://mcpserverFlow1test\mock_payload.dwl')]" mediaType="application/java" encoding="UTF-8" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+			<munit:set-event doc:name="Set Input" doc:id="33783a03-1a9c-48b4-8672-d0362b64d3a8" >
+				<munit:payload value="#[output application/java --- readUrl('classpath://mcpserverFlow1test\set-event_payload.dwl')]" encoding="UTF-8" mediaType="application/java" />
+				<munit:attributes value="#[readUrl('classpath://mcpserverFlow1test\set-event_attributes.dwl')]" />
+			</munit:set-event>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to mcp_serverFlow1" doc:id="b3f14ea6-127e-46a8-9324-328a76080b0e" name="mcp_serverFlow1"/>
+		</munit:execution>
+	</munit:test>
+
+
+</mule>

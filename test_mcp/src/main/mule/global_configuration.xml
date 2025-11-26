@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:secure-properties="http://www.mulesoft.org/schema/mule/secure-properties" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns:mcp="http://www.mulesoft.org/schema/mule/mcp"
+	xmlns:tls="http://www.mulesoft.org/schema/mule/tls" xmlns:email="http://www.mulesoft.org/schema/mule/email" xmlns:db="http://www.mulesoft.org/schema/mule/db" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/email http://www.mulesoft.org/schema/mule/email/current/mule-email.xsd
+http://www.mulesoft.org/schema/mule/tls http://www.mulesoft.org/schema/mule/tls/current/mule-tls.xsd
+http://www.mulesoft.org/schema/mule/mcp http://www.mulesoft.org/schema/mule/mcp/current/mule-mcp.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/secure-properties http://www.mulesoft.org/schema/mule/secure-properties/current/mule-secure-properties.xsd">
+	<configuration-properties doc:name="Configuration properties" doc:id="12978d25-29c1-4708-a1c7-d18a66e2b0d2" file="dwl\conifg.yaml" />
+	<db:config name="Database_Config_neon" doc:name="Database Config" doc:id="58b90fc8-db07-46a8-9ed1-58137b80f123" >
+		<db:generic-connection url="${db.url}" driverClassName="${db.driver}" user="${db.user}" password="${secure::db.pass}" />
+	</db:config>
+	<email:smtp-config name="Email_SMTP1" doc:name="Email SMTP" doc:id="b31421c5-7cef-431e-bd09-b97db98b9e7d" >
+		<email:smtps-connection host="${email.mail}" port="${email.port}" user="${email.user}" password="${secure::mail.pass}" >
+			<tls:context >
+				<tls:trust-store insecure="true" />
+			</tls:context>
+		</email:smtps-connection>
+	</email:smtp-config>
+	<mcp:server-config name="MCP_Server1" doc:name="MCP Server" doc:id="fc4cf714-4fea-45b2-af23-73266793f924" serverName="${mcp.server.server}" serverVersion="${mcp.server.version}" >
+		<mcp:sse-server-connection listenerConfig="HTTP_Listener_config" sseEndpointPath="${mcp.server.sse}" messagesPath="${mcp.server.message}" />
+	</mcp:server-config>
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="8820fc48-47ae-4ea9-8988-22d67748c2b2" >
+		<http:listener-connection host="${http.host}" port="${http.port}" />
+	</http:listener-config>
+	<global-property doc:name="Global Property" doc:id="072a1432-5a7c-4e34-9a7b-ba71c8946ab6" name="key" value="securingpassword" />
+	<configuration-properties doc:name="Configuration properties" doc:id="2db85f49-a34c-4283-8597-bd58f7e93239" file="dwl\config-secured.yaml" />
+	<secure-properties:config name="Secure_Properties_Config" doc:name="Secure Properties Config" doc:id="82875a55-130c-4ea4-96cf-968c29bda6da" file="dwl\config-secured.yaml" key="securingpassword" />
+</mule>
